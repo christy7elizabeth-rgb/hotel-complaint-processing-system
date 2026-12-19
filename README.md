@@ -1,6 +1,6 @@
 # Hotel Complaint Processing System
 
-An automated Python pipeline that reads hotel guest complaints (`.txt`, `.pdf`, `.docx`), extracts structured data using the Google Gemini API, applies deterministic Python business rules for escalation, validates outputs with Pydantic, and generates draft customer replies, internal management summaries, and a consolidated CSV report.
+An automated Python pipeline that reads hotel guest complaints (`.txt`, `.pdf`, `.docx`), extracts structured data using a configurable AI provider (Gemini, OpenAI, Anthropic, Grok, or DeepSeek), applies deterministic Python business rules for escalation, validates outputs with Pydantic, and generates draft customer replies, internal management summaries, and a consolidated CSV report.
 
 > **Note:** This system generates a **draft** customer reply and an internal case summary for review. It does **not** send emails or resolve complaints automatically.
 
@@ -86,10 +86,10 @@ Place complaint files (`.txt`, `.pdf`, `.docx`) in the `data/` folder and run:
 python main.py
 ```
 
-For each complaint, the system saves three files in `output/`:
-- `<filename>.json` — Validated complaint metadata (`name`, `email`, `category`, `escalation`, `status`)
-- `<filename>_reply.txt` — Draft customer email reply
-- `<filename>_summary.txt` — Internal management case summary
+For each complaint, the system saves three files in `output/` (including the source extension, e.g., `complaint_001_txt.json`, `complaint_002_pdf.json`, `complaint_003_docx.json`):
+- `<stem>_<ext>.json` — Validated complaint metadata (`name`, `email`, `category`, `escalation`, `status`)
+- `<stem>_<ext>_reply.txt` — Draft customer email reply
+- `<stem>_<ext>_summary.txt` — Internal management case summary
 
 After processing all documents, it generates `output/final_report.csv` with one row per complaint (including any failed documents) and writes a timestamped log to `logs/processing.log`.
 
