@@ -57,13 +57,22 @@ hotel_complaint_system/
    pip install -r requirements.txt
    ```
 
-3. **Configure your API key:**
+3. **Configure your AI provider and API key:**
 
-   Copy `.env.example` to `.env` and add your Gemini API key:
+   Copy `.env.example` to `.env` and set `AI_PROVIDER`, `AI_API_KEY`, and `AI_MODEL`:
 
    ```env
-   GEMINI_API_KEY=your_api_key_here
+   AI_PROVIDER=gemini
+   AI_API_KEY=your_api_key
+   AI_MODEL=gemini-3.5-flash-lite
    ```
+
+   Supported `AI_PROVIDER` values:
+   - `gemini` (Google Gemini — defaults to `gemini-3.5-flash-lite`; also supports `GEMINI_API_KEY` as a fallback)
+   - `openai` (OpenAI — e.g. `gpt-4o-mini`)
+   - `anthropic` (Anthropic Claude — e.g. `claude-3-5-sonnet-latest`)
+   - `grok` (xAI Grok — e.g. `grok-3-mini`)
+   - `deepseek` (DeepSeek — e.g. `deepseek-chat`)
 
 ## Usage
 
