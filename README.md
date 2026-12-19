@@ -30,6 +30,7 @@ hotel_complaint_system/
 ├── data/                   # Incoming complaint documents (.txt, .pdf, .docx)
 ├── logs/                   # Processing logs (processing.log)
 ├── output/                 # Generated JSON, reply TXT, summary TXT, and final_report.csv
+├── sample_output/          # Tracked sample outputs for reviewers
 ├── src/
 │   ├── providers/          # base.py, gemini.py, openai_provider.py, anthropic_provider.py, grok_provider.py, deepseek_provider.py
 │   ├── ai_processor.py     # Provider selection, rate limiting, retries, and prompts
@@ -96,7 +97,7 @@ After processing all documents, it generates `output/final_report.csv` with one 
 
 - **Python 3.12+**
 - **pip**
-- **Google Gemini API key**
+- **An API key** for your chosen AI provider (`gemini`, `openai`, `anthropic`, `grok`, or `deepseek`)
 
 ## Testing
 
@@ -138,7 +139,7 @@ complaint_001.txt,John Mathew,john@example.com,Maintenance,True,Open,Success,
 
 ## Error Handling & Retry Behaviour
 
-- **Conservative Delay:** Waits 4.2 seconds before each Gemini API attempt to reduce the risk of hitting free-tier rate limits.
+- **Conservative Delay:** Waits 4.2 seconds before each AI API attempt across all selected providers to reduce the risk of hitting rate limits.
 - **Controlled Retries:** Temporary HTTP `429` (rate limit) and `503` (service unavailable) errors are retried up to a maximum of 3 attempts, with exponential backoff waits of 5 seconds and 10 seconds. Other API errors fail immediately without retrying.
 - **Per-File Isolation:** Failures in document loading, AI processing, or saving outputs are caught per complaint, logged to `logs/processing.log`, and recorded in `output/final_report.csv` without stopping the remaining batch.
 - **Report Protection:** Failures when writing `output/final_report.csv` are caught and logged without crashing the application.
@@ -146,7 +147,7 @@ complaint_001.txt,John Mathew,john@example.com,Maintenance,True,Open,Success,
 ## Known Limitations
 
 - **Keyword-Based Escalation:** `determine_escalation()` uses keyword matching, which may miss differently worded urgent complaints.
-- **API Quota Limits:** Free-tier Gemini API quotas can still be exhausted during large batches; the 4.2-second delay is a conservative buffer, not a formal rate-limiting algorithm.
+- **API Quota Limits:** Provider API quotas can still be exhausted during large batches; the 4.2-second delay is a conservative buffer, not a formal rate-limiting algorithm.
 - **AI Output Variability:** Generated replies and summaries can vary slightly across runs despite strict prompt rules.
 - **No Automatic Email Sending:** Customer replies are saved as drafts only and are not sent automatically.
 
