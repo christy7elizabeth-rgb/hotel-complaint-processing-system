@@ -19,9 +19,9 @@ save_complaint_outputs(
 
 # Verify all three files exist
 output_files = [
-    Path("output/test_complaint.json"),
-    Path("output/test_complaint_reply.txt"),
-    Path("output/test_complaint_summary.txt")
+    Path("output/test_complaint_txt.json"),
+    Path("output/test_complaint_txt_reply.txt"),
+    Path("output/test_complaint_txt_summary.txt")
 ]
 
 for file_path in output_files:
@@ -39,3 +39,29 @@ print("PASS: JSON content is correct")
 assert output_files[1].read_text(encoding="utf-8") == "This is a test customer reply."
 assert output_files[2].read_text(encoding="utf-8") == "This is a test internal summary."
 print("PASS: Text contents are correct")
+
+# Regression test: same stem with different extensions (.pdf and .docx)
+pdf_data = {**test_data, "name": "PDF Guest"}
+docx_data = {**test_data, "name": "DOCX Guest"}
+
+save_complaint_outputs(
+    filename="complaint.pdf",
+    complaint_data=pdf_data,
+    customer_reply="PDF reply",
+    case_summary="PDF summary",
+)
+save_complaint_outputs(
+    filename="complaint.docx",
+    complaint_data=docx_data,
+    customer_reply="DOCX reply",
+    case_summary="DOCX summary",
+)
+
+assert json.loads(Path("output/complaint_pdf.json").read_text(encoding="utf-8")) == pdf_data
+assert Path("output/complaint_pdf_reply.txt").read_text(encoding="utf-8") == "PDF reply"
+assert Path("output/complaint_pdf_summary.txt").read_text(encoding="utf-8") == "PDF summary"
+
+assert json.loads(Path("output/complaint_docx.json").read_text(encoding="utf-8")) == docx_data
+assert Path("output/complaint_docx_reply.txt").read_text(encoding="utf-8") == "DOCX reply"
+assert Path("output/complaint_docx_summary.txt").read_text(encoding="utf-8") == "DOCX summary"
+print("PASS: Same-stem collision regression test passed")

@@ -12,7 +12,9 @@ def save_complaint_outputs(
 ):
     OUTPUT_DIR.mkdir(exist_ok=True)
 
-    file_id = Path(filename).stem
+    path = Path(filename)
+    ext = path.suffix.lstrip(".").lower()
+    file_id = f"{path.stem}_{ext}" if ext else path.stem
 
     json_path = OUTPUT_DIR / f"{file_id}.json"
     reply_path = OUTPUT_DIR / f"{file_id}_reply.txt"
