@@ -1,0 +1,3 @@
+﻿filename,name,email,category,escalation,status,processing_status,error
+complaint_001.txt,John Mathew,john@example.com,Maintenance,True,Open,Success,
+complaint_002.pdf,,,,,,Failed,Test error

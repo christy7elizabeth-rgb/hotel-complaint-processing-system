@@ -1,0 +1,7 @@
+{
+    "name": "John Mathew",
+    "email": "john@example.com",
+    "category": "Maintenance",
+    "escalation": true,
+    "status": "Open"
+}

@@ -1,0 +1,18 @@
+**INTERNAL HOTEL COMPLAINT REPORT**
+
+**1. Complaint Overview**
+* **Guest:** John Mathew
+* **Room:** 204
+* **Email:** john@example.com
+* **Category:** Maintenance
+* **Status:** Open
+* **Escalation Required:** True
+
+**2. Guest's Main Concern**
+* **Reported Facts:** The air conditioning in Room 204 has not been working since yesterday evening. The guest contacted reception twice without the issue being resolved, and the room is becoming uncomfortable.
+
+**3. Required Action**
+* **Recommended Actions:** Send maintenance to Room 204 to attend to the air conditioning issue and provide the guest with an update on when assistance will arrive.
+
+**4. Priority Level**
+* **Reported Facts / Urgency:** High priority (escalation required due to unaddressed recurring contact and uncomfortable room conditions).
