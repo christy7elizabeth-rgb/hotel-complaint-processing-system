@@ -1,34 +1,62 @@
 import os
 import json
 import time
-from google import genai
-from google.genai import errors
+from types import SimpleNamespace
 from dotenv import load_dotenv
 from src.schemas import ComplaintData
 from src.business_rules import determine_escalation
+from src.providers import AIProvider, ProviderError
+from src.providers.gemini import GeminiProvider
+from src.providers.openai_provider import OpenAIProvider
+from src.providers.anthropic_provider import AnthropicProvider
+from src.providers.grok_provider import GrokProvider
+from src.providers.deepseek_provider import DeepSeekProvider
 
 load_dotenv()
 
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
+PROVIDER_MAP = {
+    "gemini": GeminiProvider,
+    "openai": OpenAIProvider,
+    "anthropic": AnthropicProvider,
+    "grok": GrokProvider,
+    "deepseek": DeepSeekProvider,
+}
+
+
+def get_provider() -> AIProvider:
+    provider_name = (os.getenv("AI_PROVIDER") or "gemini").strip().lower()
+    if provider_name not in PROVIDER_MAP:
+        raise ValueError(f"Unsupported AI provider: {provider_name}")
+
+    api_key = os.getenv("AI_API_KEY")
+    if not api_key and provider_name == "gemini":
+        api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key or not api_key.strip():
+        raise ValueError(f"Missing API key for provider: {provider_name}")
+
+    model = os.getenv("AI_MODEL")
+    if not model and provider_name == "gemini":
+        model = "gemini-3.5-flash-lite"
+    if not model or not model.strip():
+        raise ValueError(f"Missing AI_MODEL for provider: {provider_name}")
+
+    provider_cls = PROVIDER_MAP[provider_name]
+    return provider_cls(api_key=api_key.strip(), model=model.strip())
 
 
 def generate_ai_response(prompt: str):
     max_attempts = 3
+    provider = get_provider()
 
     for attempt in range(max_attempts):
         time.sleep(4.2)
 
         try:
-            response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
-                contents=prompt
-            )
-            return response
+            response_text = provider.generate_text(prompt)
+            return SimpleNamespace(text=response_text)
 
-        except errors.APIError as error:
-            if error.code not in [429, 503]:
+        except ProviderError as error:
+            if not error.retryable:
                 raise
 
             if attempt == max_attempts - 1:
@@ -36,7 +64,7 @@ def generate_ai_response(prompt: str):
 
             wait_time = 5 * (2 ** attempt)
             print(
-                f"Temporary API error ({error.code}). "
+                f"Temporary API error ({error.status_code}). "
                 f"Retrying in {wait_time} seconds..."
             )
             time.sleep(wait_time)
@@ -67,11 +95,11 @@ def extract_complaint_data(complaint_text: str):
     response = generate_ai_response(prompt)
 
     if not response.text or not response.text.strip():
-        raise ValueError("Gemini returned an empty response")
+        raise ValueError("AI provider returned an empty response")
 
     data = json.loads(response.text)
 
-    # Override Gemini's escalation decision
+    # Override the AI's escalation decision
     data["escalation"] = determine_escalation(complaint_text)
 
     validated_data = ComplaintData.model_validate(data)
@@ -109,7 +137,7 @@ def generate_customer_reply(complaint_text: str, complaint: ComplaintData):
     response = generate_ai_response(prompt)
 
     if not response.text or not response.text.strip():
-        raise ValueError("Gemini returned an empty response")
+        raise ValueError("AI provider returned an empty response")
 
     return response.text.strip()
 
@@ -145,6 +173,6 @@ def generate_case_summary(complaint_text: str, complaint: ComplaintData):
     response = generate_ai_response(prompt)
 
     if not response.text or not response.text.strip():
-        raise ValueError("Gemini returned an empty response")
+        raise ValueError("AI provider returned an empty response")
 
     return response.text.strip()
