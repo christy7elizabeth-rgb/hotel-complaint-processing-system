@@ -118,7 +118,7 @@ The air conditioning in my room has not been working since yesterday evening. I 
 Email: john@example.com
 ```
 
-**Generated JSON (`sample_output/complaint_001.json`):**
+**Generated JSON (`sample_output/complaint_001_txt.json`):**
 
 ```json
 {
