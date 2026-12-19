@@ -9,11 +9,11 @@ An automated Python pipeline that reads hotel guest complaints (`.txt`, `.pdf`, 
 ```mermaid
 flowchart TD
     A["Complaint Documents<br/>TXT / PDF / DOCX"] --> B["Text Extraction<br/>document_loader.py"]
-    B --> C["AI Data Extraction<br/>Gemini API"]
+    B --> C["AI Data Extraction<br/>Selected AIProvider"]
     C --> D["Business Rules<br/>Override escalation"]
     D --> E["Pydantic Validation<br/>ComplaintData"]
-    E --> F["AI Customer Reply<br/>Gemini API"]
-    E --> G["AI Internal Summary<br/>Gemini API"]
+    E --> F["AI Customer Reply<br/>Selected AIProvider"]
+    E --> G["AI Internal Summary<br/>Selected AIProvider"]
     F --> H["Output Handler<br/>JSON + Reply TXT + Summary TXT"]
     G --> H
     H --> I["Processing Results"]
@@ -31,12 +31,15 @@ hotel_complaint_system/
 ├── logs/                   # Processing logs (processing.log)
 ├── output/                 # Generated JSON, reply TXT, summary TXT, and final_report.csv
 ├── src/
-│   ├── ai_processor.py     # Gemini API integration, rate limiting, retries, and prompts
+│   ├── providers/          # base.py, gemini.py, openai_provider.py, anthropic_provider.py, grok_provider.py, deepseek_provider.py
+│   ├── ai_processor.py     # Provider selection, rate limiting, retries, and prompts
 │   ├── business_rules.py   # Deterministic escalation rules (determine_escalation)
 │   ├── document_loader.py  # Text extraction for TXT, PDF, and DOCX
 │   ├── output_handler.py   # Saves per-complaint JSON and TXT outputs
 │   └── schemas.py          # Pydantic schema (ComplaintData)
+├── tests/                  # All 21 offline test files (50 tests total)
 ├── main.py                 # Main orchestration pipeline and CSV report generation
+├── run_tests.py            # Consolidated offline test runner
 ├── requirements.txt        # Python dependencies
 ├── .env.example            # Environment variable template
 └── .gitignore
@@ -97,7 +100,7 @@ After processing all documents, it generates `output/final_report.csv` with one 
 
 ## Testing
 
-Run all 15 offline tests with a single command (no Gemini API calls or quota consumed):
+Run all 21 offline test files (50 tests total) with a single command (no API calls or quota consumed):
 
 ```powershell
 python run_tests.py
